@@ -14,7 +14,7 @@ a opiekun pracowni zatwierdza rezerwację.
 ## Funkcje
 1. Uczeń rejestruje się i loguje do aplikacji.
 2. Uczeń przegląda listę sprzętu.
-3. Uczeń rezerwuje sprzęt na termin (data od - do) i może dodać komentarz.
+3. Uczeń rezerwuje daną ilość sprzętu na termin (data od - do) i może dodać komentarz.
 4. Uczeń widzi swoje rezerwacje i może odwołać wybraną z nich.
 5. Opiekun widzi wszystkie rezerwacje i zatwierdza lub odrzuca oczekujące.
 6. Opiekun usuwa i dodaje sprzęt do listy.
