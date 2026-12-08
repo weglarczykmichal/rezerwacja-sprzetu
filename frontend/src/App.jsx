@@ -15,6 +15,7 @@ export default function App() {
 
   // Formularz rezerwacji
   const [equipmentId, setEquipmentId] = useState("");
+  const [quantity, setQuantity] = useState(1);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [comment, setComment] = useState("");
@@ -74,6 +75,7 @@ export default function App() {
         token,
         body: {
           equipment_id: Number(equipmentId),
+          quantity: quantity,
           start_date: startDate,
           end_date: endDate,
           comment: comment || undefined,
@@ -166,6 +168,9 @@ export default function App() {
           ))}
         </select>
         <br />
+        Ilość: {" "}
+        <input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} required min={1}/>
+        <br />
         Od:{" "}
         <input
           type="date"
@@ -198,6 +203,7 @@ export default function App() {
         <thead>
           <tr>
             <th>Sprzęt</th>
+            <th>Ilość</th>
             <th>Od</th>
             <th>Do</th>
             <th>Status</th>
@@ -209,6 +215,7 @@ export default function App() {
           {reservations.map((r) => (
             <tr key={r.id}>
               <td>{r.equipment_name}</td>
+              <td>{r.quantity}</td>
               <td>{r.start_date}</td>
               <td>{r.end_date}</td>
               <td>{r.status}</td>

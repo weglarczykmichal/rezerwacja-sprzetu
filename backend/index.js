@@ -140,10 +140,16 @@ function isValidDate(text) {
 
 // Utworzenie rezerwacji
 app.post("/api/reservations", authRequired, (req, res) => {
-  const { equipment_id, start_date, end_date, comment } = req.body;
+  const { equipment_id, quantity, start_date, end_date, comment } = req.body;
 
   if (!Number.isInteger(equipment_id)) {
     return res.status(400).json({ error: "Niepoprawny sprzęt" });
+  }
+  if(quantity <= 0){
+    return res.status(400).json({error: "Ilość musi być liczbą większą od 0"});
+  }
+  if(quantity % 1 != 0){
+    return res.status(400).json({error: "Ilość musi być liczbą całkowitą"});
   }
   if (!isValidDate(start_date) || !isValidDate(end_date)) {
     return res.status(400).json({ error: "Daty muszą mieć format RRRR-MM-DD" });
@@ -183,13 +189,12 @@ app.post("/api/reservations", authRequired, (req, res) => {
       .status(409)
       .json({ error: "Sprzęt jest już zarezerwowany w tym terminie" });
   }
-
   const result = db
     .prepare(
-      "INSERT INTO reservations (user_id, equipment_id, start_date, end_date, comment) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO reservations (user_id, equipment_id, quantity, start_date, end_date, comment) VALUES (?, ?, ?, ?, ?, ?)",
     )
-    .run(req.user.id, equipment_id, start_date, end_date, comment ?? null);
-
+    .run(req.user.id, equipment_id, quantity, start_date, end_date, comment ?? null);
+    console.log(result);
   res.status(201).json({ id: result.lastInsertRowid });
 });
 
@@ -197,7 +202,7 @@ app.post("/api/reservations", authRequired, (req, res) => {
 app.get("/api/reservations/my", authRequired, (req, res) => {
   const rows = db
     .prepare(
-      `SELECT r.id, r.equipment_id, e.name AS equipment_name,
+      `SELECT r.id, r.equipment_id, e.name AS equipment_name, r.quantity,
               r.start_date, r.end_date, r.status, r.comment
        FROM reservations r
        JOIN equipment e ON e.id = r.equipment_id
@@ -238,7 +243,7 @@ app.delete("/api/reservations/:id", authRequired, (req, res) => {
 app.get("/api/admin/reservations", authRequired, adminRequired, (req, res) => {
   const rows = db
     .prepare(
-      `SELECT r.id, u.email, e.name AS equipment_name,
+      `SELECT r.id, u.email, e.name AS equipment_name, r.quantity,
               r.start_date, r.end_date, r.status, r.comment
        FROM reservations r
        JOIN users u ON u.id = r.user_id

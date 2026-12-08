@@ -75,6 +75,7 @@ export default function AdminPanel({ token }) {
           <tr>
             <th>Użytkownik</th>
             <th>Sprzęt</th>
+            <th>Ilość</th>
             <th>Od</th>
             <th>Do</th>
             <th>Status</th>
@@ -87,6 +88,7 @@ export default function AdminPanel({ token }) {
             <tr key={r.id}>
               <td>{r.email}</td>
               <td>{r.equipment_name}</td>
+              <td>{r.quantity}</td>
               <td>{r.start_date}</td>
               <td>{r.end_date}</td>
               <td>{r.status}</td>
