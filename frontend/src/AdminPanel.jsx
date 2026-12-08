@@ -62,6 +62,27 @@ export default function AdminPanel({ token }) {
     setError(err.message);
   }
 }
+async function editEquipment(id) {
+  setError('');
+  setMessage('');
+  var newName = prompt("Podaj nową nazwę");
+  while(newName.trim() == ""){
+    newName = prompt("Trzeba podać nową nazwę");
+  }
+  var newDesc = prompt("Podaj nowy opis (opcjonalne)");
+  if(newName.trim() != ""){
+  try {
+      await api(`/equipment/${id}`, {
+        method: 'PUT',
+        token,
+        body: { name: newName, description: newDesc || undefined },
+      });
+      setMessage('Edytowano sprzęt');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+}
 
   return (
     <div style={{ marginTop: 40, borderTop: '2px solid #888' }}>
@@ -130,6 +151,7 @@ export default function AdminPanel({ token }) {
       {equipment.map((item) => (
         <li key={item.id}>
             {item.name}{' '}
+            <button onClick={() => editEquipment(item.id)}>Edytuj</button>
             <button onClick={() => deleteEquipment(item.id)}>Usuń</button>
         </li>
        ))}

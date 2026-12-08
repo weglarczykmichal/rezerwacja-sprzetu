@@ -291,6 +291,8 @@ app.patch(
     res.json({ ok: true });
   },
 );
+
+//Usuwanie sprzętu
 app.delete('/api/equipment/:id', authRequired, adminRequired, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) {
@@ -314,3 +316,25 @@ const PORT = 3001;
 app.listen(PORT, () => {
   console.log(`Serwer działa na http://localhost:${PORT}`);
 });
+
+//Edycja sprzętu
+app.put('/api/equipment/:id', authRequired, adminRequired, (req, res) => {
+  const id = Number(req.params.id);
+  const {name, description} = req.body;
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Niepoprawny identyfikator' });
+  }
+
+  const item = db.prepare('SELECT id FROM equipment WHERE id = ?').get(id);
+  if (!item) {
+    return res.status(404).json({ error: 'Nie ma takiego sprzętu' });
+  }
+
+  const used = db.prepare("SELECT id FROM reservations WHERE equipment_id = ? AND status <> 'cancelled' LIMIT 1").get(id);
+  if (used) {
+    return res.status(409).json({ error: 'Nie można edytować sprzętu, który ma rezerwacje' });
+  }
+
+  db.prepare('UPDATE equipment SET name = ?, description = ? WHERE id = ?').run(name, description, id);
+  res.json({ ok: true });
+})
